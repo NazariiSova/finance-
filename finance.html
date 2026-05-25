@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0f">
+<title>Фінанси</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+UK:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #181818;
+    --bg3: #222;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --text2: #888;
+    --text3: #555;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --yellow: #fbbf24;
+    --accent: #4ade80;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans UK', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-balance {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 4px 10px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s;
+  }
+  .nav-btn.active { color: var(--green); }
+  .nav-btn svg { width: 20px; height: 20px; }
+
+  /* PAGES */
+  .page { display: none; padding: 16px 16px 80px; }
+  .page.active { display: block; }
+
+  /* SUMMARY CARDS */
+  .summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .sum-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .sum-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .sum-value {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sum-value.green { color: var(--green); }
+  .sum-value.red { color: var(--red); }
+  .sum-value.blue { color: var(--blue); }
+
+  /* PERIOD SELECTOR */
+  .period-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: var(--bg2);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .period-btn {
+    flex: 1;
+    padding: 6px 4px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 10px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .period-btn.active {
+    background: var(--bg3);
+    color: var(--text);
+  }
+
+  /* CHART */
+  .chart-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  canvas { width: 100% !important; }
+
+  /* TRANSACTIONS */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  .tx-list { display: flex; flex-direction: column; gap: 2px; }
+  .tx-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .tx-item:active { background: var(--bg3); }
+  .tx-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tx-dot.income { background: var(--green); }
+  .tx-dot.expense { background: var(--red); }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-cat {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tx-note {
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .tx-right { text-align: right; flex-shrink: 0; }
+  .tx-amount {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tx-amount.income { color: var(--green); }
+  .tx-amount.expense { color: var(--red); }
+  .tx-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  /* DATE GROUP */
+  .date-group-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    padding: 10px 2px 4px;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px 10px 36px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--green); }
+  .search-input::placeholder { color: var(--text3); }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ADD FORM */
+  .form-section { margin-bottom: 20px; }
+  .form-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .type-btn {
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    border-radius: 8px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .type-btn.active-income { background: rgba(74,222,128,0.12); border-color: var(--green); color: var(--green); }
+  .type-btn.active-expense { background: rgba(248,113,113,0.12); border-color: var(--red); color: var(--red); }
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 10px;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+  .form-select option { background: var(--bg2); }
+  .amount-input {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--green);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: opacity 0.15s;
+    margin-top: 6px;
+  }
+  .submit-btn:active { opacity: 0.8; }
+
+  /* IMPORT */
+  .import-zone {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    margin-bottom: 16px;
+  }
+  .import-zone:hover { border-color: var(--green); }
+  .import-zone p { color: var(--text2); font-size: 13px; margin-top: 8px; }
+  .import-zone small { color: var(--text3); font-size: 11px; }
+  #csv-file { display: none; }
+  .status-msg {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .status-msg.success { background: rgba(74,222,128,0.1); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+  .status-msg.error { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+
+  /* CATEGORIES PAGE */
+  .cat-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .cat-bar-wrap { flex: 1; }
+  .cat-name { font-size: 13px; margin-bottom: 4px; }
+  .cat-bar-bg { background: var(--bg3); border-radius: 3px; height: 4px; }
+  .cat-bar-fill { height: 4px; border-radius: 3px; background: var(--red); transition: width 0.4s; }
+  .cat-bar-fill.income { background: var(--green); }
+  .cat-amount {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    min-width: 70px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* LOAD MORE */
+  .load-more {
+    width: 100%;
+    padding: 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.06em;
+  }
+  .load-more:active { background: var(--bg3); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    padding: 5px 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-chip.active { background: var(--bg3); color: var(--text); border-color: var(--text3); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-title">Фінанси</span>
+  <span class="header-balance" id="header-balance">₴0</span>
+</div>
+
+<!-- PAGES -->
+<div class="page active" id="page-home">
+  <div class="period-bar">
+    <button class="period-btn" onclick="setPeriod('week')">Тиждень</button>
+    <button class="period-btn active" onclick="setPeriod('month')">Місяць</button>
+    <button class="period-btn" onclick="setPeriod('3month')">3 місяці</button>
+    <button class="period-btn" onclick="setPeriod('year')">Рік</button>
+    <button class="period-btn" onclick="setPeriod('all')">Все</button>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-card">
+      <div class="sum-label">Доходи</div>
+      <div class="sum-value green" id="sum-income">₴0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Витрати</div>
+      <div class="sum-value red" id="sum-expense">₴0</div>
+    </div>
+  </div>
+  <div class="summary-row">
+    <div class="sum-card">
+      <div class="sum-label">Баланс</div>
+      <div class="sum-value blue" id="sum-balance">₴0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Транзакцій</div>
+      <div class="sum-value" id="sum-count">0</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Доходи vs Витрати</div>
+    <canvas id="chart-main" height="160"></canvas>
+  </div>
+
+  <div class="section-label">Останні транзакції</div>
+  <div class="tx-list" id="home-tx-list"></div>
+</div>
+
+<div class="page" id="page-tx">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-input" id="search-input" placeholder="Пошук по нотатках, категоріях..." oninput="renderTxList()">
+  </div>
+  <div class="filter-row" id="filter-row"></div>
+  <div class="tx-list" id="tx-list"></div>
+  <button class="load-more" id="load-more-btn" onclick="loadMore()" style="display:none">Показати більше</button>
+</div>
+
+<div class="page" id="page-add">
+  <div class="type-toggle">
+    <button class="type-btn active-expense" id="btn-expense" onclick="setType('expense')">— Витрата</button>
+    <button class="type-btn" id="btn-income" onclick="setType('income')">+ Дохід</button>
+  </div>
+
+  <div class="form-section">
+    <div class="form-label">Сума (₴)</div>
+    <input class="form-input amount-input" id="add-amount" type="number" placeholder="0" inputmode="decimal">
+  </div>
+
+  <div class="form-section">
+    <div class="form-label">Категорія</div>
+    <select class="form-select" id="add-category"></select>
+  </div>
+
+  <div class="form-section">
+    <div class="form-label">Рахунок</div>
+    <select class="form-select" id="add-account">
+      <option>Card</option>
+      <option>Cash</option>
+    </select>
+  </div>
+
+  <div class="form-section">
+    <div class="form-label">Дата</div>
+    <input class="form-input" id="add-date" type="date">
+  </div>
+
+  <div class="form-section">
+    <div class="form-label">Нотатка</div>
+    <input class="form-input" id="add-note" type="text" placeholder="Опис...">
+  </div>
+
+  <button class="submit-btn" onclick="addTransaction()">Додати</button>
+</div>
+
+<div class="page" id="page-cats">
+  <div class="period-bar" style="margin-bottom:16px">
+    <button class="period-btn" onclick="setCatPeriod('week')">Тиждень</button>
+    <button class="period-btn active" onclick="setCatPeriod('month')">Місяць</button>
+    <button class="period-btn" onclick="setCatPeriod('3month')">3 місяці</button>
+    <button class="period-btn" onclick="setCatPeriod('year')">Рік</button>
+    <button class="period-btn" onclick="setCatPeriod('all')">Все</button>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">Витрати по категоріях</div>
+    <canvas id="chart-cats" height="200"></canvas>
+  </div>
+  <div class="section-label">Витрати</div>
+  <div id="cats-expense-list"></div>
+  <div class="section-label" style="margin-top:16px">Доходи</div>
+  <div id="cats-income-list"></div>
+</div>
+
+<div class="page" id="page-settings">
+  <div class="form-label" style="margin-bottom:12px">Імпорт даних з 1Money</div>
+  <div class="import-zone" onclick="document.getElementById('csv-file').click()">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p>Натисніть щоб вибрати CSV файл</p>
+    <small>Формат 1Money CSV</small>
+  </div>
+  <input type="file" id="csv-file" accept=".csv" onchange="importCSV(this)">
+  <div id="import-status"></div>
+
+  <div class="form-label" style="margin-bottom:8px;margin-top:16px">Експорт</div>
+  <button class="submit-btn" onclick="exportCSV()" style="background:var(--bg3);color:var(--text);margin-bottom:8px">Експортувати CSV</button>
+
+  <div class="form-label" style="margin-bottom:8px;margin-top:16px">Небезпечна зона</div>
+  <button class="submit-btn" onclick="clearData()" style="background:rgba(248,113,113,0.15);color:var(--red)">Очистити всі дані</button>
+
+  <div style="margin-top:24px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px">
+    <div class="form-label" style="margin-bottom:6px">Як встановити на телефон</div>
+    <p style="font-size:12px;color:var(--text2);line-height:1.7">Chrome → три крапки → "Додати на головний екран" → готово. Працює як додаток офлайн.</p>
+  </div>
+
+  <div style="margin-top:8px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px">
+    <div class="form-label" style="margin-bottom:4px">База даних</div>
+    <p class="sum-value blue" style="font-family:var(--mono);font-size:13px" id="db-count">0 транзакцій</p>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="gotoPage('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Головна
+  </button>
+  <button class="nav-btn" onclick="gotoPage('tx',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Список
+  </button>
+  <button class="nav-btn" onclick="gotoPage('add',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Додати
+  </button>
+  <button class="nav-btn" onclick="gotoPage('cats',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Аналіз
+  </button>
+  <button class="nav-btn" onclick="gotoPage('settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Ще
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ===== STATE =====
+let transactions = [];
+let currentPeriod = 'month';
+let catPeriod = 'month';
+let currentType = 'expense';
+let txOffset = 0;
+const TX_PAGE = 40;
+let activeFilter = 'all';
+let mainChart = null;
+let catChart = null;
+
+// ===== STORAGE =====
+function save() {
+  try { localStorage.setItem('fin_txs', JSON.stringify(transactions)); } catch(e) {}
+}
+function load() {
+  try {
+    const d = localStorage.getItem('fin_txs');
+    if (d) transactions = JSON.parse(d);
+  } catch(e) { transactions = []; }
+}
+
+// ===== UTILS =====
+function fmt(n) {
+  if (Math.abs(n) >= 1000) return '₴' + Math.round(n).toLocaleString('uk');
+  return '₴' + Math.round(n);
+}
+function parseDate(s) {
+  // dd.mm.yy or dd.mm.yyyy
+  const p = s.split('.');
+  if (p.length < 3) return null;
+  let y = parseInt(p[2]);
+  if (y < 100) y += 2000;
+  return new Date(y, parseInt(p[1])-1, parseInt(p[0]));
+}
+function toDateStr(d) {
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yy = d.getFullYear();
+  return `${dd}.${mm}.${yy}`;
+}
+function periodDates(p) {
+  const now = new Date();
+  let start;
+  if (p === 'week') { start = new Date(now); start.setDate(now.getDate()-7); }
+  else if (p === 'month') { start = new Date(now.getFullYear(), now.getMonth(), 1); }
+  else if (p === '3month') { start = new Date(now); start.setMonth(now.getMonth()-3); }
+  else if (p === 'year') { start = new Date(now.getFullYear(), 0, 1); }
+  else start = new Date(2000,0,1);
+  return { start, end: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23,59,59) };
+}
+function filterByPeriod(txs, p) {
+  const { start, end } = periodDates(p);
+  return txs.filter(t => {
+    const d = parseDate(t.date);
+    return d && d >= start && d <= end;
+  });
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== NAVIGATION =====
+function gotoPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  txOffset = 0;
+  if (name === 'home') renderHome();
+  if (name === 'tx') renderTxList();
+  if (name === 'cats') renderCats();
+  if (name === 'settings') document.getElementById('db-count').textContent = transactions.length + ' транзакцій';
+  if (name === 'add') initAddForm();
+}
+
+// ===== PERIOD =====
+function setPeriod(p) {
+  currentPeriod = p;
+  document.querySelectorAll('#page-home .period-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(
+      p === 'week' ? 'тиждень' : p === 'month' ? 'місяць' : p === '3month' ? '3' : p === 'year' ? 'рік' : 'все'
+    ));
+  });
+  renderHome();
+}
+function setCatPeriod(p) {
+  catPeriod = p;
+  document.querySelectorAll('#page-cats .period-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(
+      p === 'week' ? 'тиждень' : p === 'month' ? 'місяць' : p === '3month' ? '3' : p === 'year' ? 'рік' : 'все'
+    ));
+  });
+  renderCats();
+}
+
+// ===== HOME =====
+function renderHome() {
+  const txs = filterByPeriod(transactions, currentPeriod);
+  const income = txs.filter(t=>t.type==='Income').reduce((s,t)=>s+t.amount,0);
+  const expense = txs.filter(t=>t.type==='Expense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('sum-income').textContent = fmt(income);
+  document.getElementById('sum-expense').textContent = fmt(expense);
+  document.getElementById('sum-balance').textContent = fmt(income - expense);
+  document.getElementById('sum-count').textContent = txs.length;
+
+  // header balance = all time
+  const allIncome = transactions.filter(t=>t.type==='Income').reduce((s,t)=>s+t.amount,0);
+  const allExpense = transactions.filter(t=>t.type==='Expense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('header-balance').textContent = fmt(allIncome - allExpense);
+
+  renderMainChart(txs);
+
+  // last 20
+  const recent = [...transactions].sort((a,b) => {
+    const da = parseDate(a.date), db = parseDate(b.date);
+    return db - da;
+  }).slice(0, 20);
+  const list = document.getElementById('home-tx-list');
+  list.innerHTML = recent.map(txHtml).join('');
+}
+
+function renderMainChart(txs) {
+  // group by month or week
+  const groups = {};
+  txs.forEach(t => {
+    const d = parseDate(t.date);
+    if (!d) return;
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (!groups[key]) groups[key] = { income: 0, expense: 0 };
+    if (t.type === 'Income') groups[key].income += t.amount;
+    else groups[key].expense += t.amount;
+  });
+  const labels = Object.keys(groups).sort();
+  const incomeData = labels.map(k => Math.round(groups[k].income));
+  const expenseData = labels.map(k => Math.round(groups[k].expense));
+
+  const ctx = document.getElementById('chart-main').getContext('2d');
+  if (mainChart) mainChart.destroy();
+  mainChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.map(l => {
+        const [y,m] = l.split('-');
+        return ['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'][parseInt(m)-1] + ' ' + y.slice(2);
+      }),
+      datasets: [
+        { label: 'Доходи', data: incomeData, backgroundColor: 'rgba(74,222,128,0.7)', borderRadius: 4 },
+        { label: 'Витрати', data: expenseData, backgroundColor: 'rgba(248,113,113,0.7)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#888', font: { family: 'IBM Plex Mono', size: 10 } } } },
+      scales: {
+        x: { ticks: { color: '#555', font: { family: 'IBM Plex Mono', size: 9 } }, grid: { color: '#222' } },
+        y: { ticks: { color: '#555', font: { family: 'IBM Plex Mono', size: 9 }, callback: v => '₴'+v.toLocaleString('uk') }, grid: { color: '#222' } }
+      }
+    }
+  });
+}
+
+// ===== TX LIST =====
+function renderTxList() {
+  txOffset = 0;
+  const list = document.getElementById('tx-list');
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+  let filtered = transactions;
+  if (activeFilter !== 'all') filtered = filtered.filter(t => t.category === activeFilter || t.type === activeFilter);
+  if (q) {
+    filtered = filtered.filter(t =>
+      (t.note || '').toLowerCase().includes(q) ||
+      (t.category || '').toLowerCase().includes(q) ||
+      String(t.amount).includes(q)
+    );
+  }
+
+  filtered = [...filtered].sort((a,b) => {
+    const da = parseDate(a.date), db = parseDate(b.date);
+    return db - da;
+  });
+
+  renderFilterChips();
+  renderTxChunk(list, filtered, 0);
+
+  const btn = document.getElementById('load-more-btn');
+  btn.style.display = filtered.length > TX_PAGE ? 'block' : 'none';
+  btn.onclick = () => {
+    txOffset += TX_PAGE;
+    renderTxChunk(list, filtered, txOffset, true);
+    if (txOffset + TX_PAGE >= filtered.length) btn.style.display = 'none';
+  };
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">Транзакцій не знайдено</div>';
+  }
+}
+
+function renderTxChunk(list, filtered, offset, append = false) {
+  const chunk = filtered.slice(offset, offset + TX_PAGE);
+  // group by date
+  const byDate = {};
+  chunk.forEach(t => {
+    if (!byDate[t.date]) byDate[t.date] = [];
+    byDate[t.date].push(t);
+  });
+  const html = Object.entries(byDate).map(([date, txs]) => {
+    const d = parseDate(date);
+    const label = d ? d.toLocaleDateString('uk', { day:'numeric', month:'long' }) : date;
+    return `<div class="date-group-label">${label}</div>` + txs.map(txHtml).join('');
+  }).join('');
+  if (append) list.innerHTML += html;
+  else list.innerHTML = html;
+}
+
+function renderFilterChips() {
+  const cats = [...new Set(transactions.map(t=>t.type))];
+  const topCats = Object.entries(
+    transactions.reduce((acc,t) => { acc[t.category]=(acc[t.category]||0)+1; return acc; }, {})
+  ).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+
+  const chips = ['all', 'Income', 'Expense', ...topCats];
+  document.getElementById('filter-row').innerHTML = chips.map(c => {
+    const label = c === 'all' ? 'Всі' : c === 'Income' ? '↑ Доходи' : c === 'Expense' ? '↓ Витрати' : c;
+    return `<button class="filter-chip ${activeFilter===c?'active':''}" onclick="setFilter('${c}')">${label}</button>`;
+  }).join('');
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  renderTxList();
+}
+
+function txHtml(t) {
+  const cls = t.type === 'Income' ? 'income' : 'expense';
+  const sign = t.type === 'Income' ? '+' : '−';
+  return `<div class="tx-item">
+    <div class="tx-dot ${cls}"></div>
+    <div class="tx-info">
+      <div class="tx-cat">${t.category}</div>
+      ${t.note ? `<div class="tx-note">${t.note}</div>` : ''}
+    </div>
+    <div class="tx-right">
+      <div class="tx-amount ${cls}">${sign}${fmt(t.amount)}</div>
+      <div class="tx-date">${t.date}</div>
+    </div>
+  </div>`;
+}
+
+// ===== ADD =====
+function setType(type) {
+  currentType = type;
+  document.getElementById('btn-expense').className = 'type-btn' + (type==='expense' ? ' active-expense' : '');
+  document.getElementById('btn-income').className = 'type-btn' + (type==='income' ? ' active-income' : '');
+  populateCategories();
+}
+
+function populateCategories() {
+  const expCats = ['Groceries','Shopping','Розхідники','Прогулянки','Дозвілля','Gifts','Transport','Сімя','Робота','Інвестиції','SL','Англійська'];
+  const incCats = ['Salary','Інвестиції','Подарували','Батьки дали','Батьки віддали','Інше'];
+  const cats = currentType === 'expense' ? expCats : incCats;
+  // also add any custom cats from data
+  const existing = [...new Set(transactions.filter(t=>
+    (currentType==='expense'&&t.type==='Expense')||(currentType==='income'&&t.type==='Income')
+  ).map(t=>t.category.trim()))];
+  const all = [...new Set([...cats, ...existing])].sort();
+  const sel = document.getElementById('add-category');
+  sel.innerHTML = all.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function initAddForm() {
+  const today = new Date();
+  document.getElementById('add-date').value = today.toISOString().split('T')[0];
+  document.getElementById('add-amount').value = '';
+  document.getElementById('add-note').value = '';
+  populateCategories();
+}
+
+function addTransaction() {
+  const amount = parseFloat(document.getElementById('add-amount').value);
+  if (!amount || amount <= 0) { showToast('Введіть суму'); return; }
+  const cat = document.getElementById('add-category').value;
+  const account = document.getElementById('add-account').value;
+  const note = document.getElementById('add-note').value;
+  const dateVal = document.getElementById('add-date').value;
+  const d = new Date(dateVal);
+  const dateStr = toDateStr(d);
+
+  transactions.push({
+    date: dateStr,
+    type: currentType === 'income' ? 'Income' : 'Expense',
+    account,
+    category: cat,
+    amount,
+    note,
+    currency: 'UAH'
+  });
+  save();
+  showToast('Додано ✓');
+  document.getElementById('add-amount').value = '';
+  document.getElementById('add-note').value = '';
+}
+
+// ===== CATS =====
+function renderCats() {
+  const txs = filterByPeriod(transactions, catPeriod);
+  const expTxs = txs.filter(t=>t.type==='Expense');
+  const incTxs = txs.filter(t=>t.type==='Income');
+
+  const expByCat = {};
+  expTxs.forEach(t => { expByCat[t.category.trim()] = (expByCat[t.category.trim()]||0) + t.amount; });
+  const incByCat = {};
+  incTxs.forEach(t => { incByCat[t.category.trim()] = (incByCat[t.category.trim()]||0) + t.amount; });
+
+  const totalExp = Object.values(expByCat).reduce((s,v)=>s+v,0);
+  const totalInc = Object.values(incByCat).reduce((s,v)=>s+v,0);
+
+  // pie chart for expenses
+  const sortedExp = Object.entries(expByCat).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const ctx = document.getElementById('chart-cats').getContext('2d');
+  if (catChart) catChart.destroy();
+  if (sortedExp.length) {
+    const colors = ['#f87171','#fb923c','#fbbf24','#4ade80','#60a5fa','#a78bfa','#f472b6','#34d399'];
+    catChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: sortedExp.map(e=>e[0]),
+        datasets: [{ data: sortedExp.map(e=>Math.round(e[1])), backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: '#888', font: { family: 'IBM Plex Mono', size: 10 }, boxWidth: 12 } }
+        }
+      }
+    });
+  }
+
+  const renderCatList = (obj, total, el, isIncome) => {
+    const sorted = Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+    document.getElementById(el).innerHTML = sorted.map(([cat, val]) => {
+      const pct = total > 0 ? (val/total*100) : 0;
+      return `<div class="cat-item">
+        <div class="cat-bar-wrap">
+          <div class="cat-name">${cat}</div>
+          <div class="cat-bar-bg"><div class="cat-bar-fill ${isIncome?'income':''}" style="width:${pct.toFixed(1)}%"></div></div>
+        </div>
+        <div class="cat-amount ${isIncome?'green':'red'}">${fmt(val)}</div>
+      </div>`;
+    }).join('') || '<div class="empty-state">Немає даних</div>';
+  };
+  renderCatList(expByCat, totalExp, 'cats-expense-list', false);
+  renderCatList(incByCat, totalInc, 'cats-income-list', true);
+}
+
+// ===== IMPORT =====
+function importCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    const lines = text.split('\n');
+    let imported = 0, skipped = 0;
+    const existing = new Set(transactions.map(t=>`${t.date}|${t.type}|${t.amount}|${t.category}|${t.note}`));
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line || !line.startsWith('"')) continue;
+      const cols = parseCSVLine(line);
+      if (cols.length < 6) continue;
+      const [date, type, account, category, amount, currency,,, tags, note] = cols;
+      if (!['Expense','Income'].includes(type)) continue;
+      const amt = parseFloat(amount);
+      if (!amt || !date) continue;
+      const key = `${date}|${type}|${amt}|${category}|${note||''}`;
+      if (existing.has(key)) { skipped++; continue; }
+      transactions.push({ date, type, account, category: category.trim(), amount: amt, note: note||'', currency: currency||'UAH' });
+      existing.add(key);
+      imported++;
+    }
+
+    transactions.sort((a,b) => {
+      const da = parseDate(a.date), db = parseDate(b.date);
+      return db - da;
+    });
+    save();
+
+    const status = document.getElementById('import-status');
+    status.innerHTML = `<div class="status-msg success">✓ Імпортовано ${imported} транзакцій. Пропущено дублікатів: ${skipped}.</div>`;
+    document.getElementById('db-count').textContent = transactions.length + ' транзакцій';
+    input.value = '';
+    renderHome();
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && !inQuotes) { inQuotes = true; }
+    else if (ch === '"' && inQuotes) {
+      if (line[i+1] === '"') { current += '"'; i++; }
+      else inQuotes = false;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+// ===== EXPORT =====
+function exportCSV() {
+  const header = '"DATE","TYPE","FROM ACCOUNT","TO ACCOUNT / TO CATEGORY","AMOUNT","CURRENCY","AMOUNT 2","CURRENCY 2","TAGS","NOTES"';
+  const rows = transactions.map(t =>
+    `"${t.date}","${t.type}","${t.account||'Card'}","${t.category}","${t.amount}","${t.currency||'UAH'}","${t.amount}","${t.currency||'UAH'}","","${(t.note||'').replace(/"/g,'""')}"`
+  );
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `finance_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Експортовано');
+}
+
+// ===== CLEAR =====
+function clearData() {
+  if (!confirm('Видалити всі транзакції? Це незворотно.')) return;
+  transactions = [];
+  save();
+  renderHome();
+  document.getElementById('db-count').textContent = '0 транзакцій';
+  showToast('Дані очищено');
+}
+
+// ===== INIT =====
+load();
+renderHome();
+initAddForm();
+</script>
+</body>
+</html>
